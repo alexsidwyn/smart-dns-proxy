@@ -1,0 +1,19 @@
+{
+  "port": 8888,
+  "cacheTtlMinutes": 10,
+  "dnsServers": [
+    "pereval.portbuddy.tech",
+    "free.pereval.top",
+    "d.webshiftvpn.ru"
+  ],
+  "sites": [
+    "gemini.google.com",
+    "aistudio.google.com",
+    "makersuite.google.com",
+    "clients6.google.com",
+    "apis.google.com",
+    "withgoogle.com",
+    "chatgpt.com",
+    "openai.com"
+  ]
+}
