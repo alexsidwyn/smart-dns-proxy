@@ -12,13 +12,17 @@ Provides a clean popup interface split into tabs for sites and DNS servers.
 Allows adding the current active tab to the proxy list with a single click.
 📂 Repository Structure
 ```text
-├── dns.js          # Core Node.js server (proxy + DoT resolver)
-├── config.json     # Configuration file (port, TTL, DNS servers, sites)
-├── manifest.json   # Chrome extension manifest (Manifest V3)
-├── background.js   # Background service worker (PAC script manager)
-├── popup.html      # Extension popup UI (HTML)
-├── popup.js        # Extension logic & communication with Node.js
-└── icon.png        # Extension icon
+dns_plugins/
+├── extension/             # Chrome extension folder
+│   ├── manifest.json      # Extension manifest (Manifest V3)
+│   ├── background.js      # Background service worker (PAC script manager)
+│   ├── popup.html         # Extension popup UI (HTML)
+│   ├── popup.js           # Extension logic & communication with Node.js
+│   └── icon.png           # Extension icon
+├── dns.js                 # Core Node.js server (proxy + DoT resolver)
+├── config.json            # Configuration file (port, TTL, DNS servers, sites)
+├── .gitignore             # Git ignore file
+└── README.md              # Project documentation
 ```
 ⚙️ Installation & Setup
 Step 1. Server Setup (Node.js)
