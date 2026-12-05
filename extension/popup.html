@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 310px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .title { font-weight: 600; font-size: 14px; }
+    .switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background-color: #334155; transition: .2s; border-radius: 22px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 16px; width: 16px;
+      left: 3px; bottom: 3px; background-color: white; transition: .2s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #22c55e; }
+    input:checked + .slider:before { transform: translateX(18px); }
+
+    .card {
+      background: #1e293b; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+    }
+    .row {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    .label { color: #94a3b8; }
+    .badge { padding: 2px 6px; border-radius: 4px; font-weight: 600; font-size: 11px; }
+    .ok { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .warn { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+    .err { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+    .wait { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+    .mono { font-family: monospace; font-size: 11px; }
+
+    .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .tab {
+      flex: 1; padding: 6px; background: #1e293b; color: #94a3b8;
+      border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 11.5px;
+    }
+    .tab.active { background: #334155; color: #f8fafc; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .input-group { display: flex; gap: 5px; margin-bottom: 6px; }
+    input[type="text"] {
+      flex: 1; background: #1e293b; border: 1px solid #334155; color: #f8fafc;
+      padding: 5px 8px; border-radius: 5px; font-size: 11.5px; outline: none;
+    }
+    input[type="text"]:focus { border-color: #38bdf8; }
+
+    .btn {
+      padding: 6px 10px; background: #334155; color: #f8fafc;
+      border: none; border-radius: 5px; cursor: pointer; font-size: 11.5px; font-weight: 500;
+    }
+    .btn:hover { background: #475569; }
+    .btn-primary { background: #2563eb; width: 100%; margin-bottom: 6px; }
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .list {
+      max-height: 145px; overflow-y: auto; background: #1e293b;
+      border-radius: 6px; padding: 4px;
+    }
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 6px; border-bottom: 1px solid #0f172a; font-family: monospace; font-size: 11px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .item-actions { display: flex; gap: 3px; }
+    .icon-btn {
+      background: #334155; color: #cbd5e1; border: none; border-radius: 3px;
+      padding: 2px 5px; cursor: pointer; font-size: 10px;
+    }
+    .icon-btn:hover { background: #475569; color: #fff; }
+    .icon-btn.del:hover { background: #dc2626; }
+    .role-tag {
+      font-family: sans-serif; font-size: 9.5px; padding: 1px 4px;
+      border-radius: 3px; margin-right: 4px; font-weight: 600;
+    }
+    .role-main { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .role-backup { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="title">Smart DNS Прокси</span>
+    <label class="switch">
+      <input type="checkbox" id="toggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <span class="label">Node.js:</span>
+      <span id="nodeStatus" class="badge wait">Проверка...</span>
+    </div>
+    <div class="row">
+      <span class="label">DNS:</span>
+      <span id="dnsStatus" class="badge wait">Проверка...</span>
+    </div>
+    <div class="row">
+      <span class="label">Активный сервер:</span>
+      <span id="activeServer" class="mono">—</span>
+    </div>
+    <div class="row">
+      <span class="label">Тестовый IP:</span>
+      <span id="resolvedIp" class="mono">—</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="sitesPanel">Сайты</button>
+    <button class="tab" data-tab="dnsPanel">DNS-серверы</button>
+  </div>
+
+  <div id="sitesPanel" class="panel active">
+    <button class="btn btn-primary" id="addCurrentBtn">+ Добавить текущую вкладку</button>
+    <div class="input-group">
+      <input type="text" id="siteInput" placeholder="например: discord.com">
+      <button class="btn" id="addSiteBtn">ОК</button>
+    </div>
+    <div class="list" id="sitesList"></div>
+  </div>
+
+  <div id="dnsPanel" class="panel">
+    <div class="input-group">
+      <input type="text" id="dnsInput" placeholder="новый DoT сервер">
+      <button class="btn" id="addDnsBtn">ОК</button>
+    </div>
+    <div class="list" id="dnsList"></div>
+  </div>
+
+  <button class="btn" id="recheckBtn" style="width: 100%; margin-top: 8px;">Проверить соединение</button>
+  <script src="popup.js"></script>
+</body>
+</html>
